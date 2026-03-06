@@ -1,0 +1,725 @@
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1814;
+    --paper: #f5f2ec;
+    --muted: #9c9488;
+    --dot-lived: #1a1814;
+    --dot-future: #ddd9d0;
+    --dot-hover: #7a6e62;
+    --serif: 'EB Garamond', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0 28px;
+  }
+  .screen.active { display: flex; }
+
+  /* ────────────── STEP 1 ────────────── */
+  #step1 {
+    justify-content: flex-start;
+    align-items: flex-start;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+    padding-top: 130px;
+    padding-bottom: 100px;
+  }
+
+  .opening-quote {
+    font-size: 1.86rem;
+    line-height: 1.8;
+    color: var(--muted);
+    font-style: italic;
+    border-left: 1px solid var(--dot-future);
+    padding-left: 18px;
+    margin-bottom: 72px;
+    max-width: 380px;
+  }
+  .opening-quote cite {
+    display: block;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+    opacity: 0.65;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: clamp(4.4rem, 5vw, 6.4rem);
+    font-weight: 400;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--muted); }
+
+  .subtitle {
+    font-size: 2.1rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 400px;
+    margin-bottom: 60px;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; }
+
+  label {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input[type="date"] {
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--dot-future);
+    padding: 10px 0;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.25s;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]:focus { border-bottom-color: var(--ink); }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.3; cursor: pointer; }
+
+  .btn {
+    margin-top: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+    outline: none;
+    width: fit-content;
+  }
+  .btn:hover { opacity: 0.8; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* ────────────── STEP 2 ────────────── */
+  #step2 {
+    align-items: flex-start;
+    padding-top: 100px;
+    padding-bottom: 100px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .back-btn {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 72px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--ink); }
+
+  /* Quote top of step 2 */
+  .view-quote {
+    margin-bottom: 60px;
+    padding-left: 20px;
+    border-left: 1px solid var(--dot-future);
+    max-width: 460px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .view-quote.visible { opacity: 1; transform: none; }
+  .view-quote blockquote {
+    font-size: 2rem;
+    line-height: 1.8;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .view-quote cite {
+    display: block;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.6;
+    font-style: normal;
+    margin-top: 10px;
+  }
+
+  .view-header { margin-bottom: 56px; }
+  .view-header h2 {
+    font-size: clamp(3.4rem, 4vw, 5.2rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .view-header .name-date {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Stat sections ── */
+  .stats-section {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 28px;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid var(--dot-future);
+    border-radius: 4px;
+    padding: 28px 32px 32px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .stats-section.visible { opacity: 1; transform: none; }
+
+  .stats-section-title {
+    font-size: 2.3rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .stats-para {
+    font-size: 2rem;
+    line-height: 1.78;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .stats-para:last-child { margin-bottom: 0; }
+
+  .stats-para strong {
+    font-weight: 600;
+  }
+
+  .stats-src {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-left: 3px;
+    opacity: 0.7;
+  }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--dot-future);
+    margin: 4px 0 52px;
+  }
+
+  /* ── Grid ── */
+  .grid-section { width: 100%; }
+
+  .grid-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .grid-meta-label {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .legend { display: flex; align-items: center; gap: 16px; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-dot.lived { background: var(--dot-lived); }
+  .legend-dot.future { background: var(--dot-future); border: 1px solid #c8c3b8; }
+
+  #week-grid {
+    display: grid;
+    grid-template-columns: repeat(52, 1fr);
+    gap: clamp(2px, 0.4vw, 5px);
+    width: 100%;
+  }
+
+  .week-dot {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dot-future);
+    border: 1px solid #c8c3b8;
+    cursor: default;
+    transition: background 0.15s, transform 0.15s;
+    opacity: 0;
+  }
+  .week-dot.lived { background: var(--dot-lived); border-color: var(--dot-lived); }
+  .week-dot.current {
+    background: transparent;
+    border: 2px solid var(--dot-lived);
+    box-shadow: 0 0 0 2px var(--paper);
+    outline: 2px solid var(--dot-lived);
+  }
+  .week-dot:hover { transform: scale(1.5); z-index: 10; position: relative; }
+  .week-dot.lived:hover { background: var(--dot-hover); border-color: var(--dot-hover); }
+
+  /* ── Tooltip ── */
+  #tooltip {
+    position: fixed;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    padding: 7px 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 1000;
+    white-space: nowrap;
+    transform: translate(-50%, -120%);
+  }
+  #tooltip.show { opacity: 1; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    #step1 { padding-top: 88px; }
+    #step2 { padding-top: 72px; }
+    #week-grid { gap: 2px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 380px) {
+    #week-grid { gap: 1.5px; }
+  }
+
+  /* ── Entrance animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .step1-anim > * { opacity: 0; animation: fadeUp 0.6s ease forwards; }
+  .step1-anim > *:nth-child(1) { animation-delay: 0.05s; }
+  .step1-anim > *:nth-child(2) { animation-delay: 0.18s; }
+  .step1-anim > *:nth-child(3) { animation-delay: 0.3s; }
+  .step1-anim > *:nth-child(4) { animation-delay: 0.42s; }
+  .step1-anim > *:nth-child(5) { animation-delay: 0.54s; }
+  .step1-anim > *:nth-child(6) { animation-delay: 0.66s; }
+</style>
+</head>
+<body>
+
+<!-- ══ STEP 1 ══ -->
+<section class="screen active" id="step1">
+  <div class="step1-anim" style="width:100%;max-width:560px;margin:0 auto;">
+    <div class="opening-quote">
+      "The bad news is time flies. The good news is you're the pilot."
+      <cite>— Michael Altshuler</cite>
+    </div>
+    <p class="eyebrow">A meditation on time</p>
+    <h1>Your life,<br>in <em>weeks</em></h1>
+    <p class="subtitle">A human life is roughly 4,000 weeks. Each dot will represent one of yours, lived and yet to come.</p>
+    <div class="input-group">
+      <label for="dob">Date of birth</label>
+      <input type="date" id="dob" max="" />
+    </div>
+    <button class="btn" id="go-btn" disabled>
+      Visualize my life <span style="font-size:14px">→</span>
+    </button>
+  </div>
+</section>
+
+<!-- ══ STEP 2 ══ -->
+<section class="screen" id="step2">
+  <button class="back-btn" id="back-btn">← Start over</button>
+
+  <div class="view-quote" id="view-quote">
+    <blockquote>"The bad news is time flies. The good news is you're the pilot."</blockquote>
+    <cite>— Michael Altshuler</cite>
+  </div>
+
+  <div class="view-header">
+    <h2>A life, so far.</h2>
+    <p class="name-date" id="dob-display"></p>
+  </div>
+
+  <div class="grid-section">
+    <div class="grid-meta">
+      <span class="grid-meta-label">One dot = one week &middot; 52 columns = one year &middot; 66 rows total</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot lived"></div>Lived</div>
+        <div class="legend-item"><div class="legend-dot future"></div>Ahead</div>
+      </div>
+    </div>
+    <div id="week-grid"></div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="stats-section" id="stats-personal"></div>
+
+  <div class="stats-section" id="stats-societal"></div>
+
+  <div class="stats-section" id="stats-cosmic"></div>
+</section>
+
+<div id="tooltip"></div>
+
+<script>
+const MAX_AGE = 66;
+const TOTAL_WEEKS = MAX_AGE * 52;
+
+const dobInput   = document.getElementById('dob');
+const goBtn      = document.getElementById('go-btn');
+const backBtn    = document.getElementById('back-btn');
+const step1      = document.getElementById('step1');
+const step2      = document.getElementById('step2');
+const weekGrid   = document.getElementById('week-grid');
+const dobDisplay = document.getElementById('dob-display');
+const tooltip    = document.getElementById('tooltip');
+const viewQuote  = document.getElementById('view-quote');
+
+const today = new Date();
+dobInput.max = today.toISOString().split('T')[0];
+
+dobInput.addEventListener('change', () => {
+  const dob = parseLocalDate(dobInput.value);
+  goBtn.disabled = !dobInput.value || !dob || dob > today;
+});
+
+// Parse YYYY-MM-DD as LOCAL date (avoids UTC midnight rolling back one day)
+function parseLocalDate(str) {
+  if (!str) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+goBtn.addEventListener('click', () => {
+  const dob = parseLocalDate(dobInput.value);
+  if (!dob || dob > today) return;
+  buildView(dob);
+  step1.classList.remove('active');
+  step2.classList.add('active');
+  window.scrollTo(0, 0);
+});
+
+backBtn.addEventListener('click', () => {
+  step2.classList.remove('active');
+  step1.classList.add('active');
+  viewQuote.classList.remove('visible');
+  window.scrollTo(0, 0);
+});
+
+/* ── Formatters ── */
+function fmt(n)          { return Math.round(n).toLocaleString('en-US'); }
+function fmtDec(n, d=1)  { return Number(n).toFixed(d); }
+function short(n) {
+  if (n >= 1e15) return fmtDec(n/1e15, 2) + ' quadrillion';
+  if (n >= 1e12) return fmtDec(n/1e12) + 'T';
+  if (n >= 1e9)  return fmtDec(n/1e9)  + 'B';
+  if (n >= 1e6)  return fmtDec(n/1e6)  + 'M';
+  if (n >= 1e3)  return fmt(n);
+  return fmt(n);
+}
+
+function buildView(dob) {
+  const now = new Date();
+  const ms          = now - dob;
+  const sec         = ms / 1000;
+  const days        = ms / 86400000;
+  const weeks       = Math.floor(days / 7);
+  const years       = days / 365.25;
+  const months      = years * 12;
+  const weeksAhead  = Math.max(0, TOTAL_WEEKS - weeks);
+  const pct         = Math.min(100, weeks / TOTAL_WEEKS * 100);
+
+  /* header */
+  dobDisplay.textContent = 'Born ' + dob.toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+
+  /* ── Personal time ─────────────────────────────────────────────────
+     Sources:
+     - Heartbeats: avg resting heart rate 60–100 bpm; 70 bpm is standard midpoint (AHA)
+     - Breaths: avg 12–20 breaths/min; 15/min is standard midpoint (ATS)
+     - Sleep: global avg ~7.5–8 hrs/night (Matthew Walker, "Why We Sleep"; NSF)
+     - Blinks: avg 15–20 blinks/min; 17/min used (NCBI)
+  ── */
+  const heartbeats  = sec * 70;                  // 70 bpm
+  const breaths     = sec / 60 * 15;             // 15/min
+  const sleepHours  = days * 8;                  // 8 hrs/night
+  const blinks      = sec / 60 * 17;             // 17/min
+
+  const personal = [
+    { v: fmt(weeks),           l: 'weeks lived' },
+    { v: fmt(Math.floor(days)),l: 'days on earth' },
+    { v: fmt(Math.floor(months)), l: 'months passed' },
+    { v: fmt(Math.floor(years * 4)), l: 'seasons witnessed' },
+    { v: fmt(weeksAhead),      l: 'weeks still ahead to age 66' },
+    { v: fmtDec(pct) + '%',   l: 'of a 66-year life elapsed' },
+    { v: short(heartbeats),    l: 'heartbeats estimated at resting rate', src: '70 bpm · AHA' },
+    { v: short(breaths),       l: 'breaths drawn', src: '15/min · ATS' },
+    { v: fmt(Math.floor(sleepHours)), l: 'hours spent asleep', src: 'est. 8 hrs/night' },
+    { v: short(blinks),        l: 'times you have blinked', src: '17/min · NCBI' },
+  ];
+
+  /* ── Societal context ──────────────────────────────────────────────
+     Sources:
+     - World births: ~4.5 births/sec (UN World Population Prospects 2024; ~140M births/yr)
+     - World deaths: ~1.8 deaths/sec (UN; ~57M deaths/yr)
+     - Net new humans: ~2.6/sec
+     - Global GDP: ~$110 trillion USD/yr (IMF World Economic Outlook 2024)
+     - Emails: ~3.5 million sent/sec (Statista 2024; ~300B/day)
+     - Photos: ~1.8 trillion/yr → ~57,000/sec (InfoTrends / CIPA 2023)
+     - Global avg life expectancy: 73.3 years (WHO 2024)
+     - Books published: ~2.2 million titles/yr globally (UNESCO / Bowker 2023)
+  ── */
+  const gdpPerSec      = 110e12 / (365.25 * 86400);
+  const emailsPerSec   = 300e9  / 86400;                // 300B/day
+  const photosPerSec   = 1.8e12 / (365.25 * 86400);
+  const booksPerSec    = 2.2e6  / (365.25 * 86400);
+  const netBirthsPerSec = (140e6 - 57e6) / (365.25 * 86400); // net new humans/sec
+  const avgLifeExp     = 73.3;
+
+  const societal = [
+    { v: short(netBirthsPerSec * sec), l: 'net new people have been born since you', src: 'UN 2024, ~2.6/sec net' },
+    { v: '$' + short(gdpPerSec * sec), l: 'in global GDP has been produced since your birth', src: 'IMF 2024, $110T/yr' },
+    { v: short(emailsPerSec * sec),    l: 'emails have been sent in your lifetime', src: 'est. 300B/day · Statista 2024' },
+    { v: short(photosPerSec * sec),    l: 'photos have been taken since your birth', src: 'est. 1.8T/yr · CIPA 2023' },
+    { v: fmtDec(years / avgLifeExp * 100) + '%', l: 'of the global average life expectancy lived', src: 'WHO 2024, avg 73.3 yrs' },
+    { v: short(booksPerSec * sec),     l: 'books have been published since your birth', src: 'est. 2.2M/yr · UNESCO' },
+  ];
+
+  /* ── Cosmic & natural scale ────────────────────────────────────────
+     Sources:
+     - Earth orbital speed: 29.78 km/s (NASA)
+     - Milky Way velocity vs CMB: ~552 km/s (Kogut et al. 1993; Planck 2018)
+     - Earth rotations: 1 per sidereal day (~23h 56m), closely approx. to calendar days
+     - Full moons: lunar synodic period = 29.53059 days (NASA)
+     - Lightning: ~100 strikes/sec globally (NASA Goddard; ~8M/day)
+     - Supernovae: roughly 1–3/sec in the observable universe (Cappellaro et al.)
+       We use a conservative 1/sec as an estimate across ~2 trillion galaxies
+     - Earth's age: 4.543 billion years (USGS / Dalrymple 2001)
+     - Galactic year: ~225 million years (Reid et al. 2014)
+  ── */
+  const kmAroundSun   = sec * 29.78;
+  const kmWithGalaxy  = sec * 552;
+  const earthRots     = Math.floor(days);
+  const fullMoons     = Math.floor(days / 29.53059);
+  const lightning     = sec * 100;
+  const supernovas    = Math.floor(sec * 1);     // ~1/sec conservative
+  const earthAgePct   = years / 4.543e9 * 100;
+  const galacticYear  = 225e6;                   // years
+  const galFrac       = years / galacticYear;
+
+  const cosmic = [
+    { v: short(kmAroundSun) + ' km',   l: 'traveled around the Sun with Earth', src: '29.78 km/s · NASA' },
+    { v: short(kmWithGalaxy) + ' km',  l: 'moved through the cosmos with the Milky Way', src: '552 km/s vs CMB · Planck 2018' },
+    { v: fmt(earthRots),               l: 'times Earth has rotated since your birth' },
+    { v: fmt(fullMoons),               l: 'full moons you have lived through', src: 'lunar cycle: 29.53 days' },
+    { v: short(lightning),             l: 'lightning strikes on Earth since your birth', src: 'est. 100/sec · NASA' },
+    { v: short(supernovas),            l: 'estimated supernovas in the observable universe since your birth', src: '~1/sec · Cappellaro et al.' },
+    { v: fmtDec(earthAgePct, 7) + '%', l: 'of Earth\'s 4.543-billion-year age you have been alive for', src: 'USGS' },
+    { v: '1/' + short(1 / galFrac),    l: 'of a galactic year has elapsed in your lifetime', src: 'Milky Way orbit ~225M yrs · Reid 2014' },
+  ];
+
+  function src(s) { return s ? `<span class="stats-src">${s}</span>` : ''; }
+  function n(v) { return `<strong>${v}</strong>`; }
+
+  function renderCard(id, title, paragraphs, delay) {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    const h = document.createElement('p');
+    h.className = 'stats-section-title';
+    h.textContent = title;
+    el.appendChild(h);
+    paragraphs.forEach(html => {
+      const p = document.createElement('p');
+      p.className = 'stats-para';
+      p.innerHTML = html;
+      el.appendChild(p);
+    });
+    setTimeout(() => el.classList.add('visible'), delay);
+  }
+
+  // ── Extra computed values ──────────────────────────────────────────────────
+  const pctOfLife      = fmtDec(pct);
+  // Personal extras
+  const waking_hours   = days * 16;                        // 16 waking hrs/day
+  const steps          = days * 8000;                      // avg 8,000 steps/day (CDC)
+  const meals          = days * 3;                         // ~3 meals/day
+  const dreams         = days * 4 * 0.8;                  // ~4 REM cycles/night, dreams ~80% of nights
+  const laughs         = years * 365 * 15;                 // avg adult laughs ~15x/day
+  const words_spoken   = days * 16000;                     // avg ~16,000 words/day (Mehl et al. 2007)
+  const coffees        = years >= 18 ? (years - 18) * 365 * 1.9 : 0; // avg 1.9 cups/day for adults (NCA 2023)
+  // Societal extras
+  const songsReleased  = years * 10e6 / 365.25 * days;   // rough: ~10M songs/yr (Spotify 2023)
+  const songsPerSec    = 10e6 / (365.25 * 86400);
+  const tweetsPerSec   = 6000;                            // ~6,000 tweets/sec (Twitter/X 2023)
+  const wikipediaEdits = days * 24 * 60 * 1.8;           // ~1.8 edits/min on Wikipedia (Wikimedia 2023)
+  const flightsPerDay  = 100000;                          // ~100K commercial flights/day (IATA 2023)
+  const totalFlights   = days * flightsPerDay;
+  // Cosmic extras
+  const sunrises       = Math.floor(days);
+  const tidesChanged   = Math.floor(days * 2);            // ~2 high tides/day
+  const treesGrown     = years * 15e9;                    // ~15B trees planted/yr (Nature 2015)
+  const iceMelted_km3  = years * 270;                     // ~270 Gt/yr glacier mass loss (IPCC 2021) ≈ 270 km³
+
+  function estimateWorldPop(year) {
+    const data = [[1950,2.5],[1960,3.0],[1970,3.7],[1980,4.4],[1990,5.3],[2000,6.1],[2010,6.9],[2020,7.8],[2025,8.2]];
+    for (let i = 0; i < data.length - 1; i++) {
+      if (year >= data[i][0] && year <= data[i+1][0]) {
+        const t = (year - data[i][0]) / (data[i+1][0] - data[i][0]);
+        return (data[i][1] + t * (data[i+1][1] - data[i][1])).toFixed(1);
+      }
+    }
+    return year < 1950 ? '2.5' : '8.2';
+  }
+
+  const birthYear      = dob.getFullYear();
+  const worldPopAtBirth = estimateWorldPop(birthYear);
+  const meetPeople     = Math.round(years / 66 * 80000);
+
+  const personalParas = [
+    `You've lived ${n(fmt(weeks))} weeks — ${n(pctOfLife + '%')} of a 66-year life. That's ${n(fmt(Math.floor(days)))} days, ${n(fmt(Math.floor(months)))} months, and approximately ${n(fmt(Math.floor(years * 4)))} seasons observed.`,
+    `Your heart has beaten approximately ${n(short(heartbeats))} times, and you've drawn around ${n(short(breaths))} breaths.${src('70 bpm · AHA; 15/min · ATS')}`,
+    `You've spent about ${n(fmt(Math.floor(sleepHours)))} hours asleep — roughly a third of your life — and had an estimated ${n(fmt(Math.floor(dreams)))} dreams.${src('8 hrs/night; Hobson 2002')}`,
+    `In your waking hours you've blinked roughly ${n(short(blinks))} times and taken an estimated ${n(short(steps))} steps.${src('17/min · NCBI; 8,000/day · CDC')}`,
+    `You've eaten approximately ${n(fmt(Math.floor(meals)))} meals and laughed around ${n(fmt(Math.floor(laughs)))} times.${src('3 meals/day; 15 laughs/day · Martin 2007')}`,
+    `You've spoken an estimated ${n(short(words_spoken))} words in your lifetime.${src('~16,000 words/day · Mehl et al. 2007')}`,
+    coffees > 0 ? `Since turning 18, you've likely drunk around ${n(fmt(Math.floor(coffees)))} cups of coffee.${src('1.9 cups/day avg · NCA 2023')}` : `You have ${n(fmt(weeksAhead))} weeks still ahead of you to age 66.`,
+  ];
+
+  const societalParas = [
+    `During your lifetime, humanity's population has grown from approximately ${n(worldPopAtBirth + ' billion')} to over ${n('8 billion')} people. The average person meets around ${n('80,000')} people in a lifetime — you've likely already met ${n(fmt(meetPeople))}.${src('UN World Population Prospects 2024')}`,
+    `Since your birth, an estimated ${n(short(netBirthsPerSec * sec))} net new people have entered the world, and ${n('$' + short(gdpPerSec * sec))} in global GDP has been generated.${src('UN 2024; IMF 2024')}`,
+    `Around ${n(short(emailsPerSec * sec))} emails have been sent and ${n(short(photosPerSec * sec))} photos taken since the day you were born.${src('Statista 2024; CIPA 2023')}`,
+    `Roughly ${n(short(songsPerSec * sec))} songs have been released and ${n(short(tweetsPerSec * sec))} posts published on X/Twitter since your birth.${src('Spotify 2023; Twitter/X 2023')}`,
+    `Wikipedia has been edited approximately ${n(short(wikipediaEdits))} times in your lifetime, and an estimated ${n(short(totalFlights))} commercial flights have taken off.${src('Wikimedia 2023; IATA 2023')}`,
+    `You have lived ${n(fmtDec(years / avgLifeExp * 100) + '%')} of the global average life expectancy of ${n('73.3')} years.${src('WHO 2024')}`,
+    `Since your birth, approximately ${n(short(booksPerSec * sec))} books have been published worldwide.${src('est. 2.2M/yr · UNESCO')}`,
+  ];
+
+  const cosmicParas = [
+    `Earth has carried you ${n(short(kmAroundSun) + ' km')} around the Sun since your birth — that's ${n(fmtDec(years, 1))} complete orbits.${src('29.78 km/s · NASA')}`,
+    `The Milky Way has swept you ${n(short(kmWithGalaxy) + ' km')} through the cosmos relative to the cosmic microwave background.${src('552 km/s · Planck 2018')}`,
+    `Earth has rotated ${n(fmt(earthRots))} times, and you've witnessed ${n(fmt(fullMoons))} full moons and approximately ${n(fmt(sunrises))} sunrises.${src('lunar cycle: 29.53 days')}`,
+    `The tides have shifted roughly ${n(fmt(tidesChanged))} times since you were born, driven by the Moon's gravitational pull.${src('~2 tides/day')}`,
+    `Since your birth, an estimated ${n(short(lightning))} lightning strikes have hit Earth, and roughly ${n(short(supernovas))} supernovas have blazed in the observable universe.${src('NASA Goddard; Cappellaro et al.')}`,
+    `Glaciers around the world have lost an estimated ${n(fmt(Math.round(iceMelted_km3)))} km³ of ice mass since your birth.${src('IPCC 2021, ~270 Gt/yr')}`,
+    `Your entire life represents ${n(fmtDec(earthAgePct, 7) + '%')} of Earth's 4.543-billion-year age, and just ${n('1/' + short(1 / galFrac))} of a single galactic year.${src('USGS; Reid et al. 2014')}`,
+  ];
+
+  renderCard('stats-personal', 'Life highlights',        personalParas, 120);
+  renderCard('stats-societal', 'Societal context',       societalParas, 300);
+  renderCard('stats-cosmic',   'Cosmic & natural scale', cosmicParas,   480);
+
+  // Quote reveal
+  setTimeout(() => viewQuote.classList.add('visible'), 80);
+
+  /* ── Grid ── */
+  weekGrid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const d = document.createElement('div');
+    d.className = 'week-dot';
+    if (i < weeks - 1)      d.classList.add('lived');
+    else if (i === weeks - 1) d.classList.add('lived', 'current');
+    d.dataset.year  = Math.floor(i / 52) + 1;
+    d.dataset.wiy   = (i % 52) + 1;
+    d.dataset.lived = i < weeks ? '1' : '0';
+    frag.appendChild(d);
+  }
+  weekGrid.appendChild(frag);
+
+  const dots = weekGrid.querySelectorAll('.week-dot');
+  let idx = 0;
+  (function reveal() {
+    const end = Math.min(idx + 100, dots.length);
+    for (let i = idx; i < end; i++) dots[i].style.opacity = '1';
+    idx = end;
+    if (idx < dots.length) requestAnimationFrame(reveal);
+  })();
+
+  weekGrid.addEventListener('mouseover', e => {
+    const dot = e.target.closest('.week-dot');
+    if (!dot) { tooltip.classList.remove('show'); return; }
+    tooltip.textContent = `Year ${dot.dataset.year}, week ${dot.dataset.wiy} — ${dot.dataset.lived==='1'?'lived':'ahead'}`;
+    tooltip.classList.add('show');
+  });
+  weekGrid.addEventListener('mousemove', e => {
+    tooltip.style.left = e.clientX + 'px';
+    tooltip.style.top  = e.clientY + 'px';
+  });
+  weekGrid.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+}
+</script>
+</body>
+</html>
